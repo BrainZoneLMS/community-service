@@ -10,10 +10,17 @@ Dịch vụ quản trị Đánh giá nhận xét khóa học (Reviews & Ratings)
 - **Quản lý Migration:** Flyway V1 (`db/migration/V1__init_community_schema.sql`)
 - **Giám sát & Độ tin cậy:** Spring Boot Actuator, RFC 7807 Problem Details
 
-## 2. Cấu trúc Thư mục Dự án
+## 2. Tài liệu Ngữ cảnh & Đặc tả Kỹ thuật
+* **[CONTEXT_SPECIFICATION.md](docs/CONTEXT_SPECIFICATION.md):** Bản đặc tả ngữ cảnh toàn diện trích xuất từ `@brainstorm` (Ranh giới, Use Cases, Bất biến nghiệp vụ, ERD CSDL, Hợp đồng API, RabbitMQ Outbox Events, Resilience4j, Caching Redis, và Gap Analysis).
+* **[API_AND_EVENTS_CHEATSHEET.md](docs/API_AND_EVENTS_CHEATSHEET.md):** Bản tra cứu nhanh toàn bộ 22 endpoints (Public/Internal), Request/Response Payloads JSON mẫu, RabbitMQ Topic Events, và từ điển mã lỗi RFC 7807.
+
+## 3. Cấu trúc Thư mục Dự án
 ```text
 community-service/
 ├── .github/workflows/ci.yml       # GitHub Actions CI pipeline
+├── docs/                          # Hồ sơ ngữ cảnh kỹ thuật độc lập
+│   ├── CONTEXT_SPECIFICATION.md   # Đặc tả kiến trúc & nghiệp vụ chi tiết
+│   └── API_AND_EVENTS_CHEATSHEET.md # Tra cứu nhanh REST APIs & Events
 ├── src/
 │   ├── main/
 │   │   ├── java/vn/edu/lms/community/

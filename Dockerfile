@@ -44,3 +44,7 @@ ENTRYPOINT ["java", \
   "-XX:MaxRAMPercentage=75.0", \
   "-Dspring.threads.virtual.enabled=true", \
   "-jar", "app.jar"]
+
+#Lệnh chạy docker file
+# docker build -t lms-community-service:latest .
+
