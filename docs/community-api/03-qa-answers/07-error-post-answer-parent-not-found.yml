@@ -1,0 +1,49 @@
+info:
+  name: 07-error-post-answer-parent-not-found
+  type: http
+  seq: 7
+
+http:
+  method: POST
+  url: "{{base_url}}/api/v1/qa/threads/{{thread_id}}/answers"
+  headers:
+    - name: Content-Type
+      value: application/json
+    - name: X-User-Roles
+      value: ROLE_STUDENT
+    - name: X-User-Id
+      value: "{{mock_student_id}}"
+  body:
+    type: json
+    data: |
+      {
+        "parentId": "00000000-0000-0000-0000-000000000000",
+        "content": "Phản hồi vào một câu trả lời cha không hề tồn tại"
+      }
+  auth: inherit
+
+runtime:
+  variables:
+    - name: base_url
+      value: "http://localhost:8083"
+    - name: thread_id
+      value: "8a1deb4d-3b7d-4bad-9bdd-2b0d7b3dca10"
+    - name: mock_student_id
+      value: "3fa85f64-5717-4562-b3fc-2c963f66afa6"
+  scripts:
+    postResponse: |
+      test("Status code is 404 Not Found", function() {
+        expect(res.status).to.equal(404);
+      });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+
+docs: |
+  # API-12-ERR2: Phản hồi vào câu trả lời cha không tồn tại
+  - Endpoint: `POST /api/v1/qa/threads/{threadId}/answers`
+  - `parentId` không tìm thấy trong CSDL
+  - Kỳ vọng: 404 Not Found (`RESOURCE_NOT_FOUND`)

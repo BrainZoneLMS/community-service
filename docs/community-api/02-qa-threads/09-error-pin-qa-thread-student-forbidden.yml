@@ -1,0 +1,48 @@
+info:
+  name: 09-error-pin-qa-thread-student-forbidden
+  type: http
+  seq: 9
+
+http:
+  method: PATCH
+  url: "{{base_url}}/api/v1/instructor/qa/threads/{{thread_id}}/pin"
+  headers:
+    - name: Content-Type
+      value: application/json
+    - name: X-User-Roles
+      value: ROLE_STUDENT
+    - name: X-User-Id
+      value: "{{mock_student_id}}"
+  body:
+    type: json
+    data: |
+      {
+        "isPinned": true
+      }
+  auth: inherit
+
+runtime:
+  variables:
+    - name: base_url
+      value: "http://localhost:8083"
+    - name: thread_id
+      value: "8a1deb4d-3b7d-4bad-9bdd-2b0d7b3dca10"
+    - name: mock_student_id
+      value: "3fa85f64-5717-4562-b3fc-2c963f66afa6"
+  scripts:
+    postResponse: |
+      test("Status code is 403 Forbidden", function() {
+        expect(res.status).to.equal(403);
+      });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+
+docs: |
+  # API-15-ERR: Học viên cố tình gọi endpoint ghim câu hỏi của giảng viên
+  - Endpoint: `PATCH /api/v1/instructor/qa/threads/{threadId}/pin`
+  - Thiếu role `ROLE_INSTRUCTOR`
+  - Kỳ vọng: 403 Forbidden (`FORBIDDEN_OPERATION`)

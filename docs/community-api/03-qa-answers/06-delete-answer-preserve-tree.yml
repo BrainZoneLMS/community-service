@@ -1,0 +1,44 @@
+info:
+  name: 06-delete-answer-preserve-tree
+  type: http
+  seq: 6
+
+http:
+  method: DELETE
+  url: "{{base_url}}/api/v1/qa/answers/{{root_answer_id}}"
+  headers:
+    - name: X-User-Roles
+      value: ROLE_INSTRUCTOR
+    - name: X-User-Id
+      value: "{{instructor_id}}"
+  body:
+    type: none
+  auth: inherit
+
+runtime:
+  variables:
+    - name: base_url
+      value: "http://localhost:8083"
+    - name: root_answer_id
+      value: "5c1deb4d-3b7d-4bad-9bdd-2b0d7b3dcb20"
+    - name: instructor_id
+      value: "999e4567-e89b-12d3-a456-426614174000"
+  scripts:
+    postResponse: |
+      test("Status code is 200 OK", function() {
+        expect(res.status).to.equal(200);
+      });
+      test("Delete operation succeeds with continuity preservation", function() {
+        expect(res.body.success).to.be.true;
+      });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+
+docs: |
+  # API-14: Xóa câu trả lời gốc có chứa phản hồi con
+  - Endpoint: `DELETE /api/v1/qa/answers/{answerId}`
+  - Do có replies con, nội dung được chuyển thành '[Bình luận này đã bị xóa bởi tác giả]' để bảo tồn cây

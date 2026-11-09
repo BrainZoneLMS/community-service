@@ -1,0 +1,49 @@
+info:
+  name: 02-error-create-announcement-student-forbidden
+  type: http
+  seq: 2
+
+http:
+  method: POST
+  url: "{{base_url}}/api/v1/instructor/courses/{{course_id}}/announcements"
+  headers:
+    - name: Content-Type
+      value: application/json
+    - name: X-User-Roles
+      value: ROLE_STUDENT
+    - name: X-User-Id
+      value: "{{mock_student_id}}"
+  body:
+    type: json
+    data: |
+      {
+        "title": "Học viên tạo thông báo giả mạo",
+        "content": "Nội dung này vi phạm quyền hạn"
+      }
+  auth: inherit
+
+runtime:
+  variables:
+    - name: base_url
+      value: "http://localhost:8083"
+    - name: course_id
+      value: "9b1deb4d-3b7d-4bad-9bdd-2b0d7b3dcb6d"
+    - name: mock_student_id
+      value: "3fa85f64-5717-4562-b3fc-2c963f66afa6"
+  scripts:
+    postResponse: |
+      test("Status code is 403 Forbidden", function() {
+        expect(res.status).to.equal(403);
+      });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+
+docs: |
+  # API-17-ERR: Học viên cố tình phát bản tin thông báo khóa học
+  - Endpoint: `POST /api/v1/instructor/courses/{courseId}/announcements`
+  - Thiếu quyền `ROLE_INSTRUCTOR`
+  - Kỳ vọng: 403 Forbidden (`FORBIDDEN_OPERATION`)

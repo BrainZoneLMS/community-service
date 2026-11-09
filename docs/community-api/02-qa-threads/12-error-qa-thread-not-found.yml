@@ -1,0 +1,36 @@
+info:
+  name: 12-error-qa-thread-not-found
+  type: http
+  seq: 12
+
+http:
+  method: GET
+  url: "{{base_url}}/api/v1/qa/threads/00000000-0000-0000-0000-000000000000"
+  headers: []
+  body:
+    type: none
+  auth: inherit
+
+runtime:
+  variables:
+    - name: base_url
+      value: "http://localhost:8083"
+  scripts:
+    postResponse: |
+      test("Status code is 404 Not Found", function() {
+        expect(res.status).to.equal(404);
+      });
+      test("Returns RFC 7807 problem detail for RESOURCE_NOT_FOUND", function() {
+        expect(res.body.status).to.equal(404);
+      });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+
+docs: |
+  # API-09-ERR: Truy vấn câu hỏi với UUID không tồn tại trong hệ thống
+  - Endpoint: `GET /api/v1/qa/threads/{threadId}`
+  - Kỳ vọng: 404 Not Found (`RESOURCE_NOT_FOUND`)

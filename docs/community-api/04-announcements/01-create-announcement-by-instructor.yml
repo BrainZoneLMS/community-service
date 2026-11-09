@@ -1,0 +1,57 @@
+info:
+  name: 01-create-announcement-by-instructor
+  type: http
+  seq: 1
+
+http:
+  method: POST
+  url: "{{base_url}}/api/v1/instructor/courses/{{course_id}}/announcements"
+  headers:
+    - name: Content-Type
+      value: application/json
+    - name: X-User-Roles
+      value: ROLE_INSTRUCTOR
+    - name: X-User-Id
+      value: "{{instructor_id}}"
+  body:
+    type: json
+    data: |
+      {
+        "title": "Cập nhật tài liệu thực hành Chương 4 & Q&A trực tuyến cuối tuần",
+        "content": "Chào các bạn học viên, Thầy đã bổ sung tài liệu mới. Tối Thứ 7 lúc 20:00 sẽ có livestream giải đáp nhé!"
+      }
+  auth: inherit
+
+runtime:
+  variables:
+    - name: base_url
+      value: "http://localhost:8083"
+    - name: course_id
+      value: "9b1deb4d-3b7d-4bad-9bdd-2b0d7b3dcb6d"
+    - name: instructor_id
+      value: "999e4567-e89b-12d3-a456-426614174000"
+  scripts:
+    postResponse: |
+      test("Status code is 201 Created", function() {
+        expect(res.status).to.equal(201);
+      });
+      test("Announcement created successfully", function() {
+        expect(res.body.success).to.be.true;
+        expect(res.body.data.id).to.be.a('string');
+        expect(res.body.data.title).to.equal("Cập nhật tài liệu thực hành Chương 4 & Q&A trực tuyến cuối tuần");
+      });
+      if (res.body && res.body.data && res.body.data.id) {
+        bru.setVar("announcement_id", res.body.data.id);
+      }
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+
+docs: |
+  # API-17: Giảng viên phát bản tin thông báo cho toàn khóa học
+  - Endpoint: `POST /api/v1/instructor/courses/{courseId}/announcements`
+  - Quyền hạn: Giảng viên sở hữu khóa học (`ROLE_INSTRUCTOR`) hoặc Admin
+  - Bắn sự kiện outbox `ANNOUNCEMENT_POSTED`

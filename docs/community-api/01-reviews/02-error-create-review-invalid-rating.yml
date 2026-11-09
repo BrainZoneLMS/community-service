@@ -1,0 +1,52 @@
+info:
+  name: 02-error-create-review-invalid-rating
+  type: http
+  seq: 2
+
+http:
+  method: POST
+  url: "{{base_url}}/api/v1/courses/{{course_id}}/reviews"
+  headers:
+    - name: Content-Type
+      value: application/json
+    - name: X-User-Roles
+      value: ROLE_STUDENT
+    - name: X-User-Id
+      value: "{{mock_student_id}}"
+  body:
+    type: json
+    data: |
+      {
+        "rating": 6,
+        "comment": "Đánh giá với điểm rating không hợp lệ (ngoài 1-5)"
+      }
+  auth: inherit
+
+runtime:
+  variables:
+    - name: base_url
+      value: "http://localhost:8083"
+    - name: course_id
+      value: "9b1deb4d-3b7d-4bad-9bdd-2b0d7b3dcb6d"
+    - name: mock_student_id
+      value: "3fa85f64-5717-4562-b3fc-2c963f66afa6"
+  scripts:
+    postResponse: |
+      test("Status code is 400 Bad Request", function() {
+        expect(res.status).to.equal(400);
+      });
+      test("Returns RFC 7807 problem detail", function() {
+        expect(res.body.status).to.equal(400);
+      });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+
+docs: |
+  # API-01-ERR1: Tạo đánh giá thất bại do rating không hợp lệ (> 5 hoặc < 1)
+  - Endpoint: `POST /api/v1/courses/{courseId}/reviews`
+  - Rating: 6 (Không thỏa mãn 1 <= rating <= 5)
+  - Kỳ vọng: 400 Bad Request kèm RFC 7807 Problem Detail

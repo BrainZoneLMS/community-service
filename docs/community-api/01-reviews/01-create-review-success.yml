@@ -1,0 +1,59 @@
+info:
+  name: 01-create-review-success
+  type: http
+  seq: 1
+
+http:
+  method: POST
+  url: "{{base_url}}/api/v1/courses/{{course_id}}/reviews"
+  headers:
+    - name: Content-Type
+      value: application/json
+    - name: X-User-Roles
+      value: ROLE_STUDENT
+    - name: X-User-Id
+      value: "{{mock_student_id}}"
+  body:
+    type: json
+    data: |
+      {
+        "rating": 5,
+        "comment": "Khóa học rất xuất sắc, bài giảng chi tiết và dễ hiểu!"
+      }
+  auth: inherit
+
+runtime:
+  variables:
+    - name: base_url
+      value: "http://localhost:8083"
+    - name: course_id
+      value: "9b1deb4d-3b7d-4bad-9bdd-2b0d7b3dcb6d"
+    - name: mock_student_id
+      value: "3fa85f64-5717-4562-b3fc-2c963f66afa6"
+  scripts:
+    postResponse: |
+      test("Status code is 201 Created", function() {
+        expect(res.status).to.equal(201);
+      });
+      test("Response contains review data", function() {
+        expect(res.body.success).to.be.true;
+        expect(res.body.data).to.be.an('object');
+        expect(res.body.data.id).to.be.a('string');
+        expect(res.body.data.rating).to.equal(5);
+        expect(res.body.data.comment).to.equal("Khóa học rất xuất sắc, bài giảng chi tiết và dễ hiểu!");
+      });
+      if (res.body && res.body.data && res.body.data.id) {
+        bru.setVar("review_id", res.body.data.id);
+      }
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+
+docs: |
+  # API-01: Tạo đánh giá khóa học thành công (Happy Path)
+  - Endpoint: `POST /api/v1/courses/{courseId}/reviews`
+  - Quyền hạn: `ROLE_STUDENT` đã ghi danh và khóa học đã PUBLISHED
+  - Kỳ vọng: 201 Created, trả về thông tin đánh giá và lưu `review_id`

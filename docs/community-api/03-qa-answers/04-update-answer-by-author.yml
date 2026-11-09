@@ -1,0 +1,51 @@
+info:
+  name: 04-update-answer-by-author
+  type: http
+  seq: 4
+
+http:
+  method: PUT
+  url: "{{base_url}}/api/v1/qa/answers/{{reply_answer_id}}"
+  headers:
+    - name: Content-Type
+      value: application/json
+    - name: X-User-Roles
+      value: ROLE_STUDENT
+    - name: X-User-Id
+      value: "{{mock_student_id}}"
+  body:
+    type: json
+    data: |
+      {
+        "content": "Dạ em cảm ơn thầy nhiều ạ! Em đã kết nối và cấu hình thành công cả TLS."
+      }
+  auth: inherit
+
+runtime:
+  variables:
+    - name: base_url
+      value: "http://localhost:8083"
+    - name: reply_answer_id
+      value: "6d1deb4d-3b7d-4bad-9bdd-2b0d7b3dcb21"
+    - name: mock_student_id
+      value: "3fa85f64-5717-4562-b3fc-2c963f66afa6"
+  scripts:
+    postResponse: |
+      test("Status code is 200 OK", function() {
+        expect(res.status).to.equal(200);
+      });
+      test("Answer updated with isEdited flag true", function() {
+        expect(res.body.success).to.be.true;
+        expect(res.body.data.isEdited).to.be.true;
+      });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+
+docs: |
+  # API-13: Tác giả cập nhật nội dung câu trả lời
+  - Endpoint: `PUT /api/v1/qa/answers/{answerId}`
+  - Chỉ tác giả (`author_id == X-User-Id`) mới có quyền sửa

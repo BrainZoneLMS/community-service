@@ -1,0 +1,46 @@
+info:
+  name: 07-get-current-user-review-me
+  type: http
+  seq: 7
+
+http:
+  method: GET
+  url: "{{base_url}}/api/v1/courses/{{course_id}}/reviews/me"
+  headers:
+    - name: X-User-Roles
+      value: ROLE_STUDENT
+    - name: X-User-Id
+      value: "{{mock_student_id}}"
+  body:
+    type: none
+  auth: inherit
+
+runtime:
+  variables:
+    - name: base_url
+      value: "http://localhost:8083"
+    - name: course_id
+      value: "9b1deb4d-3b7d-4bad-9bdd-2b0d7b3dcb6d"
+    - name: mock_student_id
+      value: "3fa85f64-5717-4562-b3fc-2c963f66afa6"
+  scripts:
+    postResponse: |
+      test("Status code is 200 OK", function() {
+        expect(res.status).to.equal(200);
+      });
+      test("Review belongs to authenticated student", function() {
+        expect(res.body.success).to.be.true;
+        expect(res.body.data.studentId).to.equal("3fa85f64-5717-4562-b3fc-2c963f66afa6");
+      });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+
+docs: |
+  # API-04: Lấy đánh giá của chính học viên đang đăng nhập
+  - Endpoint: `GET /api/v1/courses/{courseId}/reviews/me`
+  - Quyền hạn: `ROLE_STUDENT`
+  - Yêu cầu header `X-User-Id`

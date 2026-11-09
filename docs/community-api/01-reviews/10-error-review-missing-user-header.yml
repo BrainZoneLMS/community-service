@@ -1,0 +1,36 @@
+info:
+  name: 10-error-review-missing-user-header
+  type: http
+  seq: 10
+
+http:
+  method: GET
+  url: "{{base_url}}/api/v1/courses/{{course_id}}/reviews/me"
+  headers: []
+  body:
+    type: none
+  auth: inherit
+
+runtime:
+  variables:
+    - name: base_url
+      value: "http://localhost:8083"
+    - name: course_id
+      value: "9b1deb4d-3b7d-4bad-9bdd-2b0d7b3dcb6d"
+  scripts:
+    postResponse: |
+      test("Status code is 401 Unauthorized or 400 Bad Request", function() {
+        expect([400, 401]).to.include(res.status);
+      });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+
+docs: |
+  # API-04-ERR: Yêu cầu lấy thông tin cá nhân nhưng thiếu Header định danh Gateway
+  - Endpoint: `GET /api/v1/courses/{courseId}/reviews/me`
+  - Thiếu header `X-User-Id`
+  - Kỳ vọng: 401 Unauthorized hoặc 400 Bad Request

@@ -1,0 +1,54 @@
+info:
+  name: 05-update-announcement-by-instructor
+  type: http
+  seq: 5
+
+http:
+  method: PUT
+  url: "{{base_url}}/api/v1/instructor/courses/{{course_id}}/announcements/{{announcement_id}}"
+  headers:
+    - name: Content-Type
+      value: application/json
+    - name: X-User-Roles
+      value: ROLE_INSTRUCTOR
+    - name: X-User-Id
+      value: "{{instructor_id}}"
+  body:
+    type: json
+    data: |
+      {
+        "title": "Cập nhật tài liệu thực hành Chương 4 [Đã sửa link driver]",
+        "content": "Chào các bạn học viên, link Drive tài liệu mới đã được cập nhật ổn định."
+      }
+  auth: inherit
+
+runtime:
+  variables:
+    - name: base_url
+      value: "http://localhost:8083"
+    - name: course_id
+      value: "9b1deb4d-3b7d-4bad-9bdd-2b0d7b3dcb6d"
+    - name: announcement_id
+      value: "4b1deb4d-3b7d-4bad-9bdd-2b0d7b3dca50"
+    - name: instructor_id
+      value: "999e4567-e89b-12d3-a456-426614174000"
+  scripts:
+    postResponse: |
+      test("Status code is 200 OK", function() {
+        expect(res.status).to.equal(200);
+      });
+      test("Announcement updated with isEdited flag true", function() {
+        expect(res.body.success).to.be.true;
+        expect(res.body.data.isEdited).to.be.true;
+      });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+
+docs: |
+  # API-20: Giảng viên cập nhật bản tin thông báo
+  - Endpoint: `PUT /api/v1/instructor/courses/{courseId}/announcements/{id}`
+  - Không bắn thêm sự kiện thông báo RabbitMQ mới để tránh spam học viên (BR-COMM-07)

@@ -1,0 +1,59 @@
+info:
+  name: 01-post-root-answer-success
+  type: http
+  seq: 1
+
+http:
+  method: POST
+  url: "{{base_url}}/api/v1/qa/threads/{{thread_id}}/answers"
+  headers:
+    - name: Content-Type
+      value: application/json
+    - name: X-User-Roles
+      value: ROLE_INSTRUCTOR
+    - name: X-User-Id
+      value: "{{instructor_id}}"
+  body:
+    type: json
+    data: |
+      {
+        "parentId": null,
+        "content": "Chào em, trong Docker network em phải dùng tên container 'rabbitmq' làm host nhé."
+      }
+  auth: inherit
+
+runtime:
+  variables:
+    - name: base_url
+      value: "http://localhost:8083"
+    - name: thread_id
+      value: "8a1deb4d-3b7d-4bad-9bdd-2b0d7b3dca10"
+    - name: instructor_id
+      value: "999e4567-e89b-12d3-a456-426614174000"
+  scripts:
+    postResponse: |
+      test("Status code is 201 Created", function() {
+        expect(res.status).to.equal(201);
+      });
+      test("Answer created with instructor badge", function() {
+        expect(res.body.success).to.be.true;
+        expect(res.body.data.id).to.be.a('string');
+        expect(res.body.data.isInstructorAnswer).to.be.true;
+        expect(res.body.data.authorRole).to.equal("ROLE_INSTRUCTOR");
+      });
+      if (res.body && res.body.data && res.body.data.id) {
+        bru.setVar("root_answer_id", res.body.data.id);
+      }
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+
+docs: |
+  # API-12: Trả lời câu hỏi ở cấp gốc (Root Answer)
+  - Endpoint: `POST /api/v1/qa/threads/{threadId}/answers`
+  - `parentId = null`
+  - Giảng viên trả lời được đánh dấu `isInstructorAnswer = true`
+  - Bắn sự kiện outbox `QA_ANSWER_POSTED`
