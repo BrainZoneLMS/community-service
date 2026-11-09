@@ -132,8 +132,8 @@ class CourseReviewE2ETest extends BaseE2ETest {
         }
 
         @Test
-        @DisplayName("Thất bại khi khóa học chưa PUBLISHED (400 COURSE_NOT_PUBLISHED)")
-        void testCreateReview_CourseNotPublished_Returns400() throws Exception {
+        @DisplayName("Thất bại khi khóa học chưa PUBLISHED (403 COURSE_NOT_PUBLISHED)")
+        void testCreateReview_CourseNotPublished_Returns403() throws Exception {
             UUID draftCourseId = UUID.randomUUID();
             when(courseClient.getCourseById(eq(draftCourseId))).thenReturn(CourseInternalResponse.builder()
                     .courseId(draftCourseId)
@@ -154,7 +154,7 @@ class CourseReviewE2ETest extends BaseE2ETest {
                             .header("X-User-Roles", "ROLE_STUDENT")
                             .contentType(MediaType.APPLICATION_JSON)
                             .content(payload))
-                    .andExpect(status().isBadRequest());
+                    .andExpect(status().isForbidden());
         }
 
         @Test

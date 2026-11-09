@@ -361,13 +361,14 @@ class CourseReviewServiceTest {
         void testUpdateMyReview_Success() {
             UUID courseId = UUID.randomUUID();
             UUID studentId = UUID.randomUUID();
-            CourseReview review = CourseReview.builder().courseId(courseId).studentId(studentId).rating((short) 3).isEdited(false).isDeleted(false).build();
+            UUID reviewId = UUID.randomUUID();
+            CourseReview review = CourseReview.builder().id(reviewId).courseId(courseId).studentId(studentId).rating((short) 3).isEdited(false).isDeleted(false).build();
             UpdateReviewRequest request = new UpdateReviewRequest((short) 5, "Updated comment");
 
             when(courseReviewRepository.findByCourseIdAndStudentIdAndIsDeletedFalse(courseId, studentId))
                     .thenReturn(Optional.of(review));
             when(courseReviewRepository.save(review)).thenReturn(review);
-            CourseReviewResponse dto = new CourseReviewResponse(UUID.randomUUID(), courseId, studentId, (short) 5, "Updated comment", true, OffsetDateTime.now(), OffsetDateTime.now());
+            CourseReviewResponse dto = new CourseReviewResponse(reviewId, courseId, studentId, (short) 5, "Updated comment", true, OffsetDateTime.now(), OffsetDateTime.now());
             when(courseReviewMapper.toCourseReviewResponse(review)).thenReturn(dto);
 
             CourseReviewResponse updated = courseReviewService.updateMyReview(courseId, studentId, request);
@@ -383,7 +384,8 @@ class CourseReviewServiceTest {
         void testDeleteMyReview_Success() {
             UUID courseId = UUID.randomUUID();
             UUID studentId = UUID.randomUUID();
-            CourseReview review = CourseReview.builder().courseId(courseId).studentId(studentId).isDeleted(false).build();
+            UUID reviewId = UUID.randomUUID();
+            CourseReview review = CourseReview.builder().id(reviewId).courseId(courseId).studentId(studentId).isDeleted(false).build();
 
             when(courseReviewRepository.findByCourseIdAndStudentIdAndIsDeletedFalse(courseId, studentId))
                     .thenReturn(Optional.of(review));

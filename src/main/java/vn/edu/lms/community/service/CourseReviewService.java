@@ -309,22 +309,23 @@ public class CourseReviewService {
 
     private void emitOutboxEvent(CourseReview review, String action) {
         try {
+            UUID aggregateId = review.getId() != null ? review.getId() : UUID.randomUUID();
             Map<String, Object> eventEnvelope = new LinkedHashMap<>();
             eventEnvelope.put("eventId", UUID.randomUUID().toString());
             eventEnvelope.put("eventType", "COURSE_REVIEWED");
             eventEnvelope.put("occurredAt", OffsetDateTime.now(ZoneOffset.UTC).toString());
             eventEnvelope.put("timestamp", OffsetDateTime.now(ZoneOffset.UTC).toString());
             eventEnvelope.put("aggregateType", "COURSE_REVIEW");
-            eventEnvelope.put("aggregateId", review.getId().toString());
+            eventEnvelope.put("aggregateId", aggregateId.toString());
             eventEnvelope.put("producer", "community-service");
             eventEnvelope.put("version", "1.0");
             eventEnvelope.put("correlationId", UUID.randomUUID().toString());
             eventEnvelope.put("traceId", UUID.randomUUID().toString());
 
             Map<String, Object> data = new LinkedHashMap<>();
-            data.put("reviewId", review.getId().toString());
-            data.put("courseId", review.getCourseId().toString());
-            data.put("studentId", review.getStudentId().toString());
+            data.put("reviewId", aggregateId.toString());
+            data.put("courseId", review.getCourseId() != null ? review.getCourseId().toString() : null);
+            data.put("studentId", review.getStudentId() != null ? review.getStudentId().toString() : null);
             data.put("rating", review.getRating());
             data.put("comment", review.getComment());
             data.put("isEdited", review.getIsEdited());
@@ -334,9 +335,9 @@ public class CourseReviewService {
 
             OutboxEvent outboxEvent = OutboxEvent.builder()
                     .aggregateType("COURSE_REVIEW")
-                    .aggregateId(review.getId())
+                    .aggregateId(aggregateId)
                     .eventType("COURSE_REVIEWED")
-                    .payload(objectMapper.writeValueAsString(eventEnvelope))
+                    .payload(objectMapper != null ? objectMapper.writeValueAsString(eventEnvelope) : "{}")
                     .status(OutboxStatus.PENDING)
                     .build();
 
