@@ -1,0 +1,48 @@
+info:
+  name: 07-error-update-qa-thread-forbidden
+  type: http
+  seq: 7
+
+http:
+  method: PUT
+  url: "{{base_url}}/api/v1/qa/threads/{{thread_id}}"
+  headers:
+    - name: Content-Type
+      value: application/json
+    - name: X-User-Roles
+      value: ROLE_STUDENT
+    - name: X-User-Id
+      value: "{{other_student_id}}"
+  body:
+    type: json
+    data: |
+      {
+        "title": "Hacker title",
+        "content": "Cố tình sửa bài của người khác"
+      }
+  auth: inherit
+
+runtime:
+  variables:
+    - name: base_url
+      value: "http://localhost:8083"
+    - name: thread_id
+      value: "8a1deb4d-3b7d-4bad-9bdd-2b0d7b3dca10"
+    - name: other_student_id
+      value: "99999999-9999-9999-9999-999999999999"
+  scripts:
+    postResponse: |
+      test("Status code is 403 Forbidden", function() {
+        expect(res.status).to.equal(403);
+      });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+
+docs: |
+  # API-10-ERR: Người dùng không phải tác giả cố tình chỉnh sửa câu hỏi
+  - Endpoint: `PUT /api/v1/qa/threads/{threadId}`
+  - Kỳ vọng: 403 Forbidden (`FORBIDDEN_OPERATION`)

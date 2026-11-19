@@ -1,0 +1,42 @@
+info:
+  name: 01-get-course-rating-breakdown-success
+  type: http
+  seq: 1
+
+http:
+  method: GET
+  url: "{{base_url}}/internal/reviews/courses/{{course_id}}/breakdown"
+  headers: []
+  body:
+    type: none
+  auth: inherit
+
+runtime:
+  variables:
+    - name: base_url
+      value: "http://localhost:8083"
+    - name: course_id
+      value: "9b1deb4d-3b7d-4bad-9bdd-2b0d7b3dcb6d"
+  scripts:
+    postResponse: |
+      test("Status code is 200 OK", function() {
+        expect(res.status).to.equal(200);
+      });
+      test("Response contains rating aggregates and breakdown", function() {
+        expect(res.body.courseId).to.equal("9b1deb4d-3b7d-4bad-9bdd-2b0d7b3dcb6d");
+        expect(res.body.ratingAvg).to.be.a('number');
+        expect(res.body.totalReviews).to.be.a('number');
+        expect(res.body.starBreakdown).to.be.an('object');
+      });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+
+docs: |
+  # API-22: Endpoint nội bộ cung cấp thống kê đánh giá khóa học cho BFF (UC-INS-10)
+  - Endpoint: `GET /internal/reviews/courses/{courseId}/breakdown`
+  - Quyền hạn: Internal Microservice (không qua Gateway)
+  - Cung cấp: Điểm trung bình, tổng số lượt đánh giá, phân bổ sao và trích xuất các review gần nhất

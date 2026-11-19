@@ -1,0 +1,46 @@
+info:
+  name: 06-delete-announcement-by-instructor
+  type: http
+  seq: 6
+
+http:
+  method: DELETE
+  url: "{{base_url}}/api/v1/instructor/courses/{{course_id}}/announcements/{{announcement_id}}"
+  headers:
+    - name: X-User-Roles
+      value: ROLE_INSTRUCTOR
+    - name: X-User-Id
+      value: "{{instructor_id}}"
+  body:
+    type: none
+  auth: inherit
+
+runtime:
+  variables:
+    - name: base_url
+      value: "http://localhost:8083"
+    - name: course_id
+      value: "9b1deb4d-3b7d-4bad-9bdd-2b0d7b3dcb6d"
+    - name: announcement_id
+      value: "4b1deb4d-3b7d-4bad-9bdd-2b0d7b3dca50"
+    - name: instructor_id
+      value: "999e4567-e89b-12d3-a456-426614174000"
+  scripts:
+    postResponse: |
+      test("Status code is 200 OK", function() {
+        expect(res.status).to.equal(200);
+      });
+      test("Delete announcement succeeds", function() {
+        expect(res.body.success).to.be.true;
+      });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+
+docs: |
+  # API-21: Xóa mềm bản tin thông báo (Giảng viên hoặc Admin)
+  - Endpoint: `DELETE /api/v1/instructor/courses/{courseId}/announcements/{id}`
+  - Đánh dấu `is_deleted = true`, ẩn khỏi danh sách truy vấn

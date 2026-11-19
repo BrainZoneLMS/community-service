@@ -14,5 +14,11 @@ spring:
     enabled: false # Tắt Flyway trên H2 test để tránh lỗi pgcrypto native extension
 
 app:
+  rabbitmq:
+    exchange: lms.events
+  outbox:
+    publisher:
+      fixed-delay-ms: 60000 # Giảm tần suất chạy tự động trong test
   services:
     course-url: http://localhost:8082
+    enrollment-url: http://localhost:8084

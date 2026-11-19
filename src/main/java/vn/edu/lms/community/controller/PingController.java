@@ -43,7 +43,8 @@ public class PingController {
         String dbStatus = "DISCONNECTED";
         try (Connection conn = dataSource.getConnection()) {
             if (conn.isValid(2)) {
-                dbStatus = "CONNECTED (" + conn.getMetaData().getDatabaseProductName() + " " + conn.getMetaData().getDatabaseProductVersion() + ")";
+                dbStatus = "CONNECTED (" + conn.getMetaData().getDatabaseProductName() + " "
+                        + conn.getMetaData().getDatabaseProductVersion() + ")";
             }
         } catch (Exception e) {
             log.error("Database connection check failed", e);

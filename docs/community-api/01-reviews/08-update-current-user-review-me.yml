@@ -1,0 +1,54 @@
+info:
+  name: 08-update-current-user-review-me
+  type: http
+  seq: 8
+
+http:
+  method: PUT
+  url: "{{base_url}}/api/v1/courses/{{course_id}}/reviews/me"
+  headers:
+    - name: Content-Type
+      value: application/json
+    - name: X-User-Roles
+      value: ROLE_STUDENT
+    - name: X-User-Id
+      value: "{{mock_student_id}}"
+  body:
+    type: json
+    data: |
+      {
+        "rating": 4,
+        "comment": "Nội dung cập nhật sau khi hoàn thành phần lớn khóa học."
+      }
+  auth: inherit
+
+runtime:
+  variables:
+    - name: base_url
+      value: "http://localhost:8083"
+    - name: course_id
+      value: "9b1deb4d-3b7d-4bad-9bdd-2b0d7b3dcb6d"
+    - name: mock_student_id
+      value: "3fa85f64-5717-4562-b3fc-2c963f66afa6"
+  scripts:
+    postResponse: |
+      test("Status code is 200 OK", function() {
+        expect(res.status).to.equal(200);
+      });
+      test("Review updated with isEdited flag true", function() {
+        expect(res.body.success).to.be.true;
+        expect(res.body.data.rating).to.equal(4);
+        expect(res.body.data.isEdited).to.be.true;
+      });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+
+docs: |
+  # API-05: Cập nhật đánh giá của chính học viên
+  - Endpoint: `PUT /api/v1/courses/{courseId}/reviews/me`
+  - Đặt cờ `isEdited = true`
+  - Bắn sự kiện outbox `COURSE_REVIEWED` (action: UPDATED)

@@ -1,0 +1,61 @@
+info:
+  name: 01-create-qa-thread-success
+  type: http
+  seq: 1
+
+http:
+  method: POST
+  url: "{{base_url}}/api/v1/lessons/{{lesson_id}}/qa/threads"
+  headers:
+    - name: Content-Type
+      value: application/json
+    - name: X-User-Roles
+      value: ROLE_STUDENT
+    - name: X-User-Id
+      value: "{{mock_student_id}}"
+  body:
+    type: json
+    data: |
+      {
+        "courseId": "{{course_id}}",
+        "title": "Lỗi kết nối RabbitMQ khi chạy Docker Compose",
+        "content": "Thầy cho em hỏi tại sao container báo lỗi connection refused ở port 5672?",
+        "videoTimestampSeconds": 165
+      }
+  auth: inherit
+
+runtime:
+  variables:
+    - name: base_url
+      value: "http://localhost:8083"
+    - name: lesson_id
+      value: "7e1a2b3c-4d5e-6f7a-8b9c-0d1e2f3a4b5d"
+    - name: course_id
+      value: "9b1deb4d-3b7d-4bad-9bdd-2b0d7b3dcb6d"
+    - name: mock_student_id
+      value: "3fa85f64-5717-4562-b3fc-2c963f66afa6"
+  scripts:
+    postResponse: |
+      test("Status code is 201 Created", function() {
+        expect(res.status).to.equal(201);
+      });
+      test("Response contains question thread data", function() {
+        expect(res.body.success).to.be.true;
+        expect(res.body.data.id).to.be.a('string');
+        expect(res.body.data.title).to.equal("Lỗi kết nối RabbitMQ khi chạy Docker Compose");
+        expect(res.body.data.videoTimestampSeconds).to.equal(165);
+      });
+      if (res.body && res.body.data && res.body.data.id) {
+        bru.setVar("thread_id", res.body.data.id);
+      }
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+
+docs: |
+  # API-07: Tạo chủ đề hỏi đáp mới dưới bài học (Q&A Thread)
+  - Endpoint: `POST /api/v1/lessons/{lessonId}/qa/threads`
+  - Bắn sự kiện outbox `QA_QUESTION_POSTED`

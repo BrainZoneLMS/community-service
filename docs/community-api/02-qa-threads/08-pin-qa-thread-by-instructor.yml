@@ -1,0 +1,51 @@
+info:
+  name: 08-pin-qa-thread-by-instructor
+  type: http
+  seq: 8
+
+http:
+  method: PATCH
+  url: "{{base_url}}/api/v1/instructor/qa/threads/{{thread_id}}/pin"
+  headers:
+    - name: Content-Type
+      value: application/json
+    - name: X-User-Roles
+      value: ROLE_INSTRUCTOR
+    - name: X-User-Id
+      value: "{{instructor_id}}"
+  body:
+    type: json
+    data: |
+      {
+        "isPinned": true
+      }
+  auth: inherit
+
+runtime:
+  variables:
+    - name: base_url
+      value: "http://localhost:8083"
+    - name: thread_id
+      value: "8a1deb4d-3b7d-4bad-9bdd-2b0d7b3dca10"
+    - name: instructor_id
+      value: "999e4567-e89b-12d3-a456-426614174000"
+  scripts:
+    postResponse: |
+      test("Status code is 200 OK", function() {
+        expect(res.status).to.equal(200);
+      });
+      test("Thread isPinned updated successfully", function() {
+        expect(res.body.success).to.be.true;
+        expect(res.body.data.isPinned).to.be.true;
+      });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+
+docs: |
+  # API-15: Giảng viên ghim câu hỏi lên đầu bài học
+  - Endpoint: `PATCH /api/v1/instructor/qa/threads/{threadId}/pin`
+  - Quyền hạn: `ROLE_INSTRUCTOR` (hoặc `ROLE_ADMIN`)

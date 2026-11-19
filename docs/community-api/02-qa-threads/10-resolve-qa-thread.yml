@@ -1,0 +1,51 @@
+info:
+  name: 10-resolve-qa-thread
+  type: http
+  seq: 10
+
+http:
+  method: PATCH
+  url: "{{base_url}}/api/v1/qa/threads/{{thread_id}}/resolve"
+  headers:
+    - name: Content-Type
+      value: application/json
+    - name: X-User-Roles
+      value: ROLE_STUDENT
+    - name: X-User-Id
+      value: "{{mock_student_id}}"
+  body:
+    type: json
+    data: |
+      {
+        "isResolved": true
+      }
+  auth: inherit
+
+runtime:
+  variables:
+    - name: base_url
+      value: "http://localhost:8083"
+    - name: thread_id
+      value: "8a1deb4d-3b7d-4bad-9bdd-2b0d7b3dca10"
+    - name: mock_student_id
+      value: "3fa85f64-5717-4562-b3fc-2c963f66afa6"
+  scripts:
+    postResponse: |
+      test("Status code is 200 OK", function() {
+        expect(res.status).to.equal(200);
+      });
+      test("Thread marked as resolved", function() {
+        expect(res.body.success).to.be.true;
+        expect(res.body.data.isResolved).to.be.true;
+      });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+
+docs: |
+  # API-16: Đánh dấu câu hỏi đã được giải đáp thành công
+  - Endpoint: `PATCH /api/v1/qa/threads/{threadId}/resolve`
+  - Quyền hạn: Tác giả câu hỏi, Giảng viên khóa học hoặc Admin

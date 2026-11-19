@@ -1,0 +1,41 @@
+info:
+  name: 05-get-qa-thread-details
+  type: http
+  seq: 5
+
+http:
+  method: GET
+  url: "{{base_url}}/api/v1/qa/threads/{{thread_id}}"
+  headers: []
+  body:
+    type: none
+  auth: inherit
+
+runtime:
+  variables:
+    - name: base_url
+      value: "http://localhost:8083"
+    - name: thread_id
+      value: "8a1deb4d-3b7d-4bad-9bdd-2b0d7b3dca10"
+  scripts:
+    postResponse: |
+      test("Status code is 200 OK", function() {
+        expect(res.status).to.equal(200);
+      });
+      test("Response contains thread details and answer tree", function() {
+        expect(res.body.success).to.be.true;
+        expect(res.body.data.id).to.be.a('string');
+        expect(res.body.data.answers).to.be.an('array');
+      });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+
+docs: |
+  # API-09: Lấy chi tiết chủ đề hỏi đáp và toàn bộ cây câu trả lời lồng nhau
+  - Endpoint: `GET /api/v1/qa/threads/{threadId}`
+  - Quyền hạn: Public
+  - Trả về cấu trúc 2 tầng: Root answers và nested replies
