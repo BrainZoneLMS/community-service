@@ -169,6 +169,43 @@ class LessonQaThreadE2ETest extends BaseE2ETest {
                     .andExpect(jsonPath("$.success").value(true))
                     .andExpect(jsonPath("$.data.content").isArray());
         }
+
+        @Test
+        @DisplayName("Lọc danh sách câu hỏi theo isResolved và keyword chính xác")
+        void testGetLessonThreads_WithFilters_ReturnsMatchingThreads() throws Exception {
+            questionRepository.save(LessonQuestion.builder()
+                    .courseId(COURSE_ID)
+                    .lessonId(LESSON_ID)
+                    .studentId(STUDENT_ID)
+                    .title("Lỗi Docker Compose PostgreSQL")
+                    .content("Cấu hình port 5434")
+                    .isPinned(false)
+                    .isResolved(true)
+                    .isDeleted(false)
+                    .build());
+
+            questionRepository.save(LessonQuestion.builder()
+                    .courseId(COURSE_ID)
+                    .lessonId(LESSON_ID)
+                    .studentId(STUDENT_ID)
+                    .title("Câu hỏi khác chưa giải quyết")
+                    .content("Không liên quan")
+                    .isPinned(false)
+                    .isResolved(false)
+                    .isDeleted(false)
+                    .build());
+
+            mockMvc.perform(get("/api/v1/lessons/{lessonId}/qa/threads", LESSON_ID)
+                            .param("isResolved", "true")
+                            .param("keyword", "docker")
+                            .param("page", "0")
+                            .param("size", "20")
+                            .contentType(MediaType.APPLICATION_JSON))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.success").value(true))
+                    .andExpect(jsonPath("$.data.content", org.hamcrest.Matchers.hasSize(1)))
+                    .andExpect(jsonPath("$.data.content[0].title").value("Lỗi Docker Compose PostgreSQL"));
+        }
     }
 
     @Nested

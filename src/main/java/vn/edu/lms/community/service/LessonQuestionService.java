@@ -7,7 +7,9 @@ import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import vn.edu.lms.community.client.CourseClient;
@@ -29,6 +31,7 @@ import vn.edu.lms.community.mapper.QaAnswerMapper;
 import vn.edu.lms.community.repository.LessonQuestionRepository;
 import vn.edu.lms.community.repository.OutboxEventRepository;
 import vn.edu.lms.community.repository.QaAnswerRepository;
+import vn.edu.lms.community.repository.specification.LessonQuestionSpecifications;
 import vn.edu.lms.community.util.SecurityUtils;
 
 import java.time.Instant;
@@ -104,7 +107,17 @@ public class LessonQuestionService {
 
     @Transactional(readOnly = true)
     public Page<QuestionSummaryResponse> getLessonThreads(UUID lessonId, Boolean isResolved, String keyword, Pageable pageable) {
-        Page<LessonQuestion> threadPage = questionRepository.findThreads(lessonId, isResolved, keyword, pageable);
+        Pageable effectivePageable = pageable.getSort().isSorted()
+                ? pageable
+                : PageRequest.of(
+                        pageable.getPageNumber(),
+                        pageable.getPageSize(),
+                        Sort.by(Sort.Order.desc("isPinned"), Sort.Order.desc("createdAt"))
+                );
+        Page<LessonQuestion> threadPage = questionRepository.findAll(
+                LessonQuestionSpecifications.filterLessonThreads(lessonId, isResolved, keyword),
+                effectivePageable
+        );
         return threadPage.map(thread -> {
             int answersCount = qaAnswerRepository.countByThreadIdAndIsDeletedFalse(thread.getId());
             return questionMapper.toSummaryResponse(thread, answersCount);
