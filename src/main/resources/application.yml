@@ -1,5 +1,5 @@
 server:
-  port: 8083
+  port: ${SERVER_PORT:8085}
 
 spring:
   application:
@@ -34,6 +34,7 @@ spring:
   rabbitmq:
     host: ${RABBITMQ_HOST:localhost}
     port: ${RABBITMQ_PORT:5672}
+    virtual-host: ${RABBITMQ_VHOST:${SPRING_RABBITMQ_VIRTUAL_HOST:/lms}}
     username: ${RABBITMQ_USER:lms_rabbit_admin}
     password: ${RABBITMQ_PASSWORD:lms_rabbit_secure_pass_2026}
   data:
@@ -73,7 +74,7 @@ app:
       batch-size: 50
   services:
     course-url: ${COURSE_SERVICE_URL:http://localhost:8082}
-    enrollment-url: ${ENROLLMENT_SERVICE_URL:http://localhost:8084}
+    enrollment-url: ${ENROLLMENT_SERVICE_URL:http://localhost:8083}
 
 resilience4j:
   circuitbreaker:

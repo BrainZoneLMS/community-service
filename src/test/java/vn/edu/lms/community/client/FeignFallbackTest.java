@@ -1,5 +1,6 @@
 package vn.edu.lms.community.client;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import vn.edu.lms.community.client.dto.CourseInternalResponse;
@@ -37,5 +38,17 @@ class FeignFallbackTest {
     void enrollmentCheckFallback_ReturnsNull() {
         EnrollmentCheckResponse response = enrollmentFallback.checkEnrollment(UUID.randomUUID(), UUID.randomUUID());
         assertThat(response).isNull();
+    }
+
+    @Test
+    @DisplayName("EnrollmentCheckResponse deserializes isEnrolled and enrollmentStatus aliases")
+    void enrollmentCheckResponse_DeserializesEnrollmentServicePayload() throws Exception {
+        String json = """
+                {"isEnrolled":true,"enrollmentStatus":"ACTIVE","progressPercent":50.00,"isUnlocked":true,"lockedReason":null,"enrolledAt":"2026-12-25T11:55:45.393436Z"}
+                """;
+        EnrollmentCheckResponse response = new ObjectMapper().readValue(json, EnrollmentCheckResponse.class);
+        assertThat(response.enrolled()).isTrue();
+        assertThat(response.status()).isEqualTo("ACTIVE");
+        assertThat(response.isActive()).isTrue();
     }
 }
