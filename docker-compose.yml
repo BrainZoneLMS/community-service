@@ -1,24 +1,4 @@
 services:
-  # CSDL PostgreSQL cho community-service
-  postgres:
-    image: postgres:16-alpine
-    container_name: community-postgres
-    restart: unless-stopped
-    environment:
-      POSTGRES_DB: community_db
-      POSTGRES_USER: comm_user
-      POSTGRES_PASSWORD: comm_secure_pass_2026
-    ports:
-      - "5432:5432"
-    volumes:
-      - postgres_data:/var/lib/postgresql/data
-    healthcheck:
-      test: [ "CMD-SHELL", "pg_isready -U postgres -d community_db" ]
-      interval: 5s
-      timeout: 5s
-      retries: 5
-
-  # Dịch vụ Community Service
   community-service:
     build:
       context: .
@@ -26,18 +6,36 @@ services:
     container_name: community-service
     restart: unless-stopped
     ports:
-      - "8083:8083"
+      - "8085:8085"
     environment:
-      - DB_HOST=postgres
+      - SERVER_PORT=8085
+      - DB_HOST=postgres_community
       - DB_PORT=5432
       - DB_NAME=community_db
-      - DB_USER=postgres
-      - DB_PASSWORD=postgres
-      - COURSE_SERVICE_URL=http://host.docker.internal:8082
-    depends_on:
-      postgres:
-        condition: service_healthy
+      - DB_USER=comm_user
+      - DB_PASSWORD=comm_secure_pass_2026
+      - REDIS_HOST=redis
+      - REDIS_PORT=6379
+      - REDIS_PASSWORD=redis_secure_pass_2026
+      - RABBITMQ_HOST=rabbitmq
+      - RABBITMQ_PORT=5672
+      - SPRING_RABBITMQ_VIRTUAL_HOST=/lms
+      - RABBITMQ_USER=lms_rabbit_admin
+      - RABBITMQ_PASSWORD=lms_rabbit_secure_pass_2026
+      - COURSE_SERVICE_URL=http://course-service:8082
+      - ENROLLMENT_SERVICE_URL=http://enrollment-service:8083
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8085/actuator/health"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+    networks:
+      - lms-app-net
+      - lms-data-net
 
-volumes:
-  postgres_data:
-    driver: local
+networks:
+  lms-app-net:
+    external: true
+  lms-data-net:
+    external: true

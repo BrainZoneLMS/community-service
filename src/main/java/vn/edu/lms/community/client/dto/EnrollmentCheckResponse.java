@@ -12,7 +12,7 @@ public record EnrollmentCheckResponse(
         UUID studentId,
         UUID courseId,
         @JsonAlias("isEnrolled") boolean enrolled,
-        String status
+        @JsonAlias("enrollmentStatus") String status
 ) {
     public boolean isActive() {
         return enrolled && "ACTIVE".equalsIgnoreCase(status);
